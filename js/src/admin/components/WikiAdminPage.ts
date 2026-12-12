@@ -163,6 +163,19 @@ export default class WikiAdminPage extends ExtensionPage {
         help: t('linkrobins-wiki.admin.article_page.comments_enabled_help'),
       }),
 
+      this.buildSettingComponent({
+        type: 'select',
+        setting: 'linkrobins-wiki.toc_position',
+        default: 'right',
+        options: {
+          right: t('linkrobins-wiki.admin.article_page.toc_position_right'),
+          left: t('linkrobins-wiki.admin.article_page.toc_position_left'),
+          off: t('linkrobins-wiki.admin.article_page.toc_position_off'),
+        },
+        label: t('linkrobins-wiki.admin.article_page.toc_position_label'),
+        help: t('linkrobins-wiki.admin.article_page.toc_position_help'),
+      }),
+
       this.submitButton(),
     ]);
   }

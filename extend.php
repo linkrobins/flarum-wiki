@@ -92,6 +92,10 @@ return [
         // Whether articles have a comment thread. Off hides the thread and
         // switches the comment API off; stored comments are kept.
         ->default('linkrobins-wiki.comments_enabled', true)
+        // Where the article contents panel goes: right (beside the article),
+        // left (in the page sidebar on desktop) or off. Right is what earlier
+        // releases always did.
+        ->default('linkrobins-wiki.toc_position', 'right')
         ->serializeToForum('linkrobinsWikiIndexLayout', 'linkrobins-wiki.index_layout')
         ->serializeToForum('linkrobinsWikiHomePerCategory', 'linkrobins-wiki.home_per_category', fn ($value) => Content\IndexPage::perCategory($value))
         ->serializeToForum(
@@ -106,6 +110,12 @@ return [
         ->serializeToForum('linkrobinsWikiRelatedLimit', 'linkrobins-wiki.related_limit', fn ($value) => max(1, min(20, (int) $value)))
         ->serializeToForum('linkrobinsWikiShowByline', 'linkrobins-wiki.show_byline', fn ($value) => (bool) $value)
         ->serializeToForum('linkrobinsWikiCommentsEnabled', 'linkrobins-wiki.comments_enabled', fn ($value) => Settings\Features::commentsEnabled())
+        ->serializeToForum(
+            'linkrobinsWikiTocPosition',
+            'linkrobins-wiki.toc_position',
+            // An unset or unknown stored value falls back to the default.
+            fn ($value) => in_array($value, ['right', 'left', 'off'], true) ? $value : 'right'
+        )
         ->serializeToForum('linkrobinsWikiTocEnabled', 'linkrobins-wiki.toc_enabled', fn ($value) => (bool) $value)
         ->serializeToForum('linkrobinsWikiTocMinHeadings', 'linkrobins-wiki.toc_min_headings', fn ($value) => max(1, (int) $value)),
 

@@ -377,10 +377,17 @@
     }
 }
 
-// --- Table of contents (page sidebar) --------------------------------
+// --- Table of contents ------------------------------------------------
+// Placement follows the admin "Table of contents position" setting, carried
+// as a page modifier (--toc-right / --toc-left; Off renders nothing).
+//   Right: a sticky rail beside the article from 768px, in every layout.
+//   Left:  in the page sidebar under the categories from 992px; a sticky
+//          rail on the left of the article at 768-991px and in full-width
+//          mode, where the sidebar cannot hold a sticky panel.
+//   Phones (below 768px): the sticky contents bar, for both.
 
-// Sits under the category navigation. Sticky so the contents follow once the
-// reader scrolls past the categories; above 992px the page sidebar runs the
+// The Left placement in the page sidebar. Sticky so the contents follow once
+// the reader scrolls past the categories; from 992px the page sidebar runs the
 // full page height, so there is room for it to travel.
 .LinkRobinsWiki-tocSidebar {
     position: sticky;
@@ -390,8 +397,6 @@
     margin-top: 28px;
 }
 
-// The rail is the fallback wherever the sidebar cannot hold a sticky panel:
-// full-width mode (no sidebar at all) and the tablet layout below.
 .LinkRobinsWiki-articleLayout {
     display: flex;
     align-items: flex-start;
@@ -406,9 +411,7 @@
 }
 
 .LinkRobinsWiki-tocRail {
-    // Hidden by default: on desktop the sidebar carries the contents. The
-    // media query at the end of this block brings the rail back where the
-    // sidebar copy cannot stick.
+    // Hidden below tablet width, where the contents bar takes over.
     display: none;
     flex: 0 0 220px;
     align-self: flex-start;
@@ -418,24 +421,23 @@
     overflow-y: auto;
 }
 
-// Full-width mode drops the sidebar column, so the rail is the only copy
-// above phone width (phones use the sticky bar instead).
 @media (min-width: 768px) {
-    .LinkRobinsWiki-page--full .LinkRobinsWiki-tocRail {
+    .LinkRobinsWiki-tocRail {
         display: block;
     }
 }
 
-// Below 992px core stops laying the page out as a flex row: the sidebar stacks
-// above the article, so a sticky panel inside it runs out of room at the
-// contents. Put the rail back beside the article for these widths instead, on
-// the right as it was before the contents moved into the sidebar.
-@media (min-width: 768px) and (max-width: 991.98px) {
-    .LinkRobinsWiki-tocRail {
-        display: block;
-        order: 2;
+// Left, standard layout, desktop: the sidebar carries the contents instead of
+// the rail.
+@media (min-width: 992px) {
+    .LinkRobinsWiki-page--toc-left:not(.LinkRobinsWiki-page--full) .LinkRobinsWiki-tocRail {
+        display: none;
     }
+}
 
+// Below 992px core stops laying the page out as a flex row: the sidebar stacks
+// above the article, so a sticky panel inside it would run out of room.
+@media (max-width: 991.98px) {
     .LinkRobinsWiki-tocSidebar {
         display: none;
     }

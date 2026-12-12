@@ -31,7 +31,7 @@ import {
 import { canEditWikiArticles, canViewWikiHistory, canReportWikiArticle } from '../utils/permissions';
 import { loadArticle, loadRevisions, WIKI_PAGE_LIMIT, loadArticles, QUIET } from '../utils/api';
 import { lineDiff, foldContext, hasChanges, DiffLine } from '../utils/diff';
-import { fixedChromeHeight, processWikiHeadings, scrollToAnchor, tocEnabled, tocMinHeadings, WikiTocEntry } from '../utils/toc';
+import { fixedChromeHeight, processWikiHeadings, scrollToAnchor, tocEnabled, tocMinHeadings, tocPosition, WikiTocEntry } from '../utils/toc';
 
 export default class WikiShowPage extends Page {
   loading = true;
@@ -172,7 +172,7 @@ export default class WikiShowPage extends Page {
     return m(
       PageStructure,
       {
-        className: pageClassName('IndexPage LinkRobinsWiki-page LinkRobinsWiki-page--show'),
+        className: pageClassName('IndexPage LinkRobinsWiki-page LinkRobinsWiki-page--show LinkRobinsWiki-page--toc-' + tocPosition()),
         sidebar: fullWidth() ? emptySidebar : () => this._renderSidebar(),
       },
       m('div', { className: 'LinkRobinsWiki-container' }, [mobileTitle(), this._renderContent()])
@@ -221,10 +221,9 @@ export default class WikiShowPage extends Page {
         : null,
 
       m('div', { className: 'LinkRobinsWiki-articleLayout' }, [
-        // Used where the sidebar cannot carry a sticky contents: full-width
-        // mode (no sidebar) and tablets, where core stacks the sidebar above
-        // the article. CSS shows exactly one of the two placements.
-        this._renderTocRail(),
+        // The rail sits before the article for Left and after it for Right,
+        // so the reading order matches what is on screen.
+        tocPosition() === 'left' ? this._renderTocRail() : null,
 
         m('div', { className: 'LinkRobinsWiki-articleMain' }, [
           m('header', { className: 'LinkRobinsWiki-articleHeader' }, [
@@ -262,6 +261,8 @@ export default class WikiShowPage extends Page {
 
           commentsEnabled() ? m(WikiComments, { article }) : null,
         ]),
+
+        tocPosition() === 'right' ? this._renderTocRail() : null,
       ]),
     ];
   }
@@ -322,8 +323,8 @@ export default class WikiShowPage extends Page {
   // --- Table of contents -------------------------------------------------
 
   _processToc(bodyEl: Element) {
-    if (!tocEnabled()) return;
-
+    // Headings get their ids (and deep links work) even when the contents
+    // panel is off; _tocReady() decides whether anything is drawn.
     const entries = processWikiHeadings(bodyEl);
     const sig = entries.map((e) => e.level + ':' + e.id).join('|');
 
@@ -349,24 +350,23 @@ export default class WikiShowPage extends Page {
   }
 
   _tocReady(): boolean {
-    return tocEnabled() && this.tocEntries.length >= tocMinHeadings();
+    return tocEnabled() && tocPosition() !== 'off' && this.tocEntries.length >= tocMinHeadings();
   }
 
-  // The desktop placement: in the page sidebar, under the category navigation.
-  // Sticks once it reaches the header so the contents stay in view for the
-  // whole article; above 992px the page sidebar is full height, which gives it
-  // the room to travel. Below that core stacks the sidebar above the article,
-  // so CSS swaps in the rail instead.
+  // The Left placement on desktop: in the page sidebar, under the category
+  // navigation. Sticks once it reaches the header so the contents stay in view
+  // for the whole article; from 992px the page sidebar is full height, which
+  // gives it the room to travel. Below that core stacks the sidebar above the
+  // article, so CSS hides this copy and the left rail takes over.
   _renderTocSidebar() {
-    if (!this._tocReady()) return null;
+    if (tocPosition() !== 'left' || !this._tocReady()) return null;
 
     return m('div', { className: 'LinkRobinsWiki-tocSidebar' }, this._renderToc());
   }
 
-  // The fallback placement: beside the article. Used in full-width mode, which
-  // has no page sidebar, and between 768px and 992px in the standard layout,
-  // where the sidebar stacks above the article and the contents inside it has
-  // no room to stick. CSS shows the rail wherever the sidebar copy is hidden.
+  // The rail beside the article. Right: at every width from 768px. Left: only
+  // where the sidebar cannot hold the contents (full-width mode, which has no
+  // sidebar, and 768-991px, where the sidebar stacks above the article).
   _renderTocRail() {
     if (!this._tocReady()) return null;
 
