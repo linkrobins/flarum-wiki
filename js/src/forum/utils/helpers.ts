@@ -49,6 +49,20 @@ export function fullWidth(): boolean {
   return !!readForumAttribute('linkrobinsWikiFullWidth');
 }
 
+// Whether article comments are switched on. On unless the attribute says
+// otherwise, so an older backend keeps them.
+export function commentsEnabled(): boolean {
+  const v = readForumAttribute('linkrobinsWikiCommentsEnabled');
+  return v === null || v === undefined ? true : !!v;
+}
+
+// Whether the article header shows the author and the last-edit indicator.
+// On unless the attribute says otherwise, so an older backend keeps them.
+export function showByline(): boolean {
+  const v = readForumAttribute('linkrobinsWikiShowByline');
+  return v === null || v === undefined ? true : !!v;
+}
+
 // Related articles: a short list of siblings from the same category under each
 // article. Defaults match the backend so an older payload behaves sensibly.
 export function relatedEnabled(): boolean {

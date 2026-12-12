@@ -11,6 +11,7 @@ use Flarum\Api\Sort\SortColumn;
 use Flarum\Locale\TranslatorInterface;
 use Illuminate\Database\Eloquent\Builder;
 use LinkRobins\Wiki\Access\WikiAbilities;
+use LinkRobins\Wiki\Settings\Features;
 use LinkRobins\Wiki\WikiArticle;
 use LinkRobins\Wiki\WikiComment;
 use Psr\Log\LoggerInterface;
@@ -52,19 +53,30 @@ class WikiCommentResource extends AbstractDatabaseResource
     public function endpoints(): array
     {
         return [
+            // Every endpoint 404s while an admin has comments switched off
+            // (the stored comments are kept for when they come back). The
+            // write endpoints run the same check as their `authenticated`
+            // condition because core evaluates that before the permission.
             Endpoint\Show::make()
+                ->visible(fn () => Features::requireComments())
                 ->defaultInclude(['user']),
             Endpoint\Index::make()
+                ->visible(fn () => Features::requireComments())
                 ->defaultInclude(['user'])
                 ->paginate(25, 100),
             Endpoint\Create::make()
-                ->authenticated()
+                ->visible(fn () => Features::requireComments())
+                // Checked before the permission, so that with comments off the
+                // answer is a 404 for everyone rather than a 401 or 403.
+                ->authenticated(fn () => Features::requireComments())
                 ->can('comment'),
             Endpoint\Update::make()
-                ->authenticated()
+                ->visible(fn () => Features::requireComments())
+                ->authenticated(fn () => Features::requireComments())
                 ->can('update'),
             Endpoint\Delete::make()
-                ->authenticated()
+                ->visible(fn () => Features::requireComments())
+                ->authenticated(fn () => Features::requireComments())
                 ->can('delete'),
         ];
     }

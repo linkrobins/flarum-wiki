@@ -6,6 +6,7 @@ use Flarum\Search\Database\AbstractSearcher;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use LinkRobins\Wiki\Access\WikiAbilities;
+use LinkRobins\Wiki\Settings\Features;
 use LinkRobins\Wiki\WikiComment;
 
 /**
@@ -19,6 +20,11 @@ class CommentSearcher extends AbstractSearcher
     public function getQuery(User $actor): Builder
     {
         $query = WikiComment::query()->select('linkrobins_wiki_comments.*');
+
+        // Comments switched off: nothing is searchable (the rows are kept).
+        if (! Features::commentsEnabled()) {
+            return $query->whereRaw('1 = 0');
+        }
 
         if (WikiAbilities::isEditor($actor)) {
             $query->withTrashed();

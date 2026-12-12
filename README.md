@@ -12,9 +12,9 @@ A wiki / knowledge-base extension for Flarum 2. Members write public articles wi
 - **Manual ordering.** Give articles a position to order them within a category, lowest first. Articles without one sit after the ordered ones, newest first.
 - **Drafts.** Save an article as a draft to keep working on it. A draft is visible only to its author and to wiki editors until it is published.
 - **FAQs.** Add questions and answers to any article, up to 50 per article (questions up to 500 characters). They show as a collapsible list under the article, and answers support Markdown.
-- **Table of contents.** Articles with enough headings (`#`, `##` and `###`) get a contents panel beside them that follows along as the reader scrolls. It can be turned off, or set to need more headings, in the admin settings.
+- **Table of contents.** Articles with enough headings (`#`, `##` and `###`) get a contents panel that follows along as the reader scrolls. By default it sits in a sticky rail on the right of the article. An admin can move it to the left (in the wiki sidebar under the categories on desktop; on the left of the article on tablets and in full-width mode) or turn it off, and can set how many headings an article needs. Phones get a sticky contents bar either way.
 - **Related articles.** Articles filed in a category list a few of their siblings underneath. The number shown is configurable, and the section can be turned off.
-- **Comments.** Anyone can read the comments under an article. Members with the permission can add their own, and 25 load at a time. Authors can edit and soft-delete their own comments, editors can edit, delete and restore any of them, and only admins can delete one permanently (after it is soft-deleted).
+- **Comments.** On by default, and an admin can turn them off in the settings (stored comments are kept and return when comments are turned back on). Anyone can read the comments under an article. Members with the permission can add their own, and 25 load at a time. Authors can edit and soft-delete their own comments, editors can edit, delete and restore any of them, and only admins can delete one permanently (after it is soft-deleted).
 - **Revision history.** Every save that changes an article's title or body records a revision: a snapshot of the title and content at that point, attributed to the editor. The history is read-only, shows what changed between versions (title and body), loads 25 revisions at a time, and is viewable from the article page. Public by default; admins can limit who sees it with the history permission.
 - **Reports.** Members can report an article as inaccurate, out of date, off topic, a duplicate, or something else, with an optional note of up to 1,000 characters. A member can have only one open report per article. Reports collect on the extension's admin page, where they can be resolved; resolved reports are kept as history.
 - **Markdown content.** Article bodies run through Flarum's formatter, so Markdown/BBCode and format extensions (mentions, emoji) work the same as in discussions. The rendered HTML is produced on demand at serialize time, so format extensions apply retroactively to older articles.
@@ -96,7 +96,7 @@ Each appears in the admin panel's Permissions page.
 
 - `lr-wiki.createArticle` ("Create wiki articles"): start new articles.
 - `lr-wiki.editArticles` ("Edit and moderate any wiki article"): edit and moderate (soft-delete / restore) any article and any comment, not just one's own, and see every draft.
-- `lr-wiki.comment` ("Comment on wiki articles"): comment on articles. Granted to members out of the box.
+- `lr-wiki.comment` ("Comment on wiki articles"): comment on articles. Granted to members out of the box. Only used while comments are on.
 - `lr-wiki.viewHistory` ("View wiki article revision history"): view an article's revision history. Granted to guests out of the box, which means everyone; remove it there and grant it to specific groups to restrict history.
 - `lr-wiki.reportArticle` ("Report wiki articles"): report an article. Granted to members out of the box; guests can never report.
 
@@ -116,7 +116,8 @@ Settings live at admin → Extensions → LR Wiki:
 
 - **Wiki home page:** the shortcode layout for `/wiki`, and how many articles each category shows when there is no layout (default 5, from 1 to 50).
 - **Layout:** the Wiki link's place in the sidebar (default: with the section links), and full-width pages (default off).
-- **Table of contents:** on or off (default on), and the minimum number of headings (default 2).
+- **Article page:** allow comments on articles (default on), show the author and last-edit indicator in the article header (default on). When comments are off there is no comment thread, the comment API returns 404 and the comment permission is hidden; stored comments are kept. When the indicator is off, the header shows only the category.
+- **Table of contents:** on or off (default on), its position (Right, the default, beside the article; or Left, in the sidebar on desktop), and the minimum number of headings (default 2).
 - **Related articles:** on or off (default on), and how many to show (default 5, from 1 to 20).
 - **Wiki categories:** create, edit, order and delete categories, each with a name, address, description, color, Font Awesome icon and position.
 - **Reports:** the queue of reported articles, with resolve and reopen.
@@ -129,7 +130,7 @@ Six tables:
 - `linkrobins_wiki_articles`: category_id, user_id (author), last_edited_by_user_id, title, slug, content (parsed-source), faq, position, is_draft, last_edited_at, deleted_at.
 - `linkrobins_wiki_article_slugs`: earlier addresses of each article, so old links keep working.
 - `linkrobins_wiki_revisions`: article_id, user_id (editor), title, content, summary.
-- `linkrobins_wiki_comments`: article_id, user_id, content, deleted_at.
+- `linkrobins_wiki_comments`: article_id, user_id, content, deleted_at.  Created again on upgrade if a forum has lost it.
 - `linkrobins_wiki_reports`: article_id, user_id (reporter), reason, detail, resolved_at, resolved_by_user_id.
 
 ## License
