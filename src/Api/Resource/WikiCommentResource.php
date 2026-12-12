@@ -11,6 +11,7 @@ use Flarum\Api\Sort\SortColumn;
 use Flarum\Locale\TranslatorInterface;
 use Illuminate\Database\Eloquent\Builder;
 use LinkRobins\Wiki\Access\WikiAbilities;
+use LinkRobins\Wiki\Settings\Features;
 use LinkRobins\Wiki\WikiArticle;
 use LinkRobins\Wiki\WikiComment;
 use Psr\Log\LoggerInterface;
@@ -52,18 +53,25 @@ class WikiCommentResource extends AbstractDatabaseResource
     public function endpoints(): array
     {
         return [
+            // Every endpoint 404s while an admin has comments switched off
+            // (the stored comments are kept for when they come back).
             Endpoint\Show::make()
+                ->visible(fn () => Features::requireComments())
                 ->defaultInclude(['user']),
             Endpoint\Index::make()
+                ->visible(fn () => Features::requireComments())
                 ->defaultInclude(['user'])
                 ->paginate(25, 100),
             Endpoint\Create::make()
+                ->visible(fn () => Features::requireComments())
                 ->authenticated()
                 ->can('comment'),
             Endpoint\Update::make()
+                ->visible(fn () => Features::requireComments())
                 ->authenticated()
                 ->can('update'),
             Endpoint\Delete::make()
+                ->visible(fn () => Features::requireComments())
                 ->authenticated()
                 ->can('delete'),
         ];

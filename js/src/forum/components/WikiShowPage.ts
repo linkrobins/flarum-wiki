@@ -18,6 +18,7 @@ import {
   userLink,
   showError,
   fullWidth,
+  commentsEnabled,
   showByline,
   pageClassName,
   emptySidebar,
@@ -259,7 +260,7 @@ export default class WikiShowPage extends Page {
 
           this._renderHistory(article),
 
-          m(WikiComments, { article }),
+          commentsEnabled() ? m(WikiComments, { article }) : null,
         ]),
       ]),
     ];

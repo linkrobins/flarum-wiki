@@ -4,6 +4,12 @@ import WikiArticle from './common/models/WikiArticle';
 import WikiAdminPage from './admin/components/WikiAdminPage';
 import { tx } from './admin/utils';
 
+// On unless an admin has switched comments off (the setting defaults to on).
+function commentsSettingOn(): boolean {
+  const v = app.data.settings && app.data.settings['linkrobins-wiki.comments_enabled'];
+  return v === undefined || v === null || !['', '0', 'false'].includes(String(v));
+}
+
 app.initializers.add('linkrobins-wiki', () => {
   app.store.models['linkrobins-wiki-categories'] = WikiCategory;
   app.store.models['linkrobins-wiki-reports'] = WikiReport;
@@ -28,15 +34,18 @@ app.initializers.add('linkrobins-wiki', () => {
         'start',
         95
       );
-      app.registry.registerPermission(
-        {
-          permission: 'lr-wiki.comment',
-          icon: 'fas fa-comment',
-          label: tx('linkrobins-wiki.admin.permissions.comment'),
-        },
-        'reply',
-        95
-      );
+      // The comment permission is only meaningful while comments are on.
+      if (commentsSettingOn()) {
+        app.registry.registerPermission(
+          {
+            permission: 'lr-wiki.comment',
+            icon: 'fas fa-comment',
+            label: tx('linkrobins-wiki.admin.permissions.comment'),
+          },
+          'reply',
+          95
+        );
+      }
       app.registry.registerPermission(
         {
           permission: 'lr-wiki.reportArticle',

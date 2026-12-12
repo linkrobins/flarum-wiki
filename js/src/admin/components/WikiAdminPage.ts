@@ -156,6 +156,13 @@ export default class WikiAdminPage extends ExtensionPage {
         help: t('linkrobins-wiki.admin.article_page.show_byline_help'),
       }),
 
+      this.buildSettingComponent({
+        type: 'boolean',
+        setting: 'linkrobins-wiki.comments_enabled',
+        label: t('linkrobins-wiki.admin.article_page.comments_enabled_label'),
+        help: t('linkrobins-wiki.admin.article_page.comments_enabled_help'),
+      }),
+
       this.submitButton(),
     ]);
   }

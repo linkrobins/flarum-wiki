@@ -1,4 +1,4 @@
-import { readForumAttribute } from './helpers';
+import { commentsEnabled, readForumAttribute } from './helpers';
 
 function isAdmin(): boolean {
   try {
@@ -42,6 +42,7 @@ export function canReportWikiArticle(): boolean {
 export function canCommentWiki(): boolean {
   try {
     if (!app.session || !app.session.user) return false;
+    if (!commentsEnabled()) return false;
     if (isAdmin()) return true;
     return !!readForumAttribute('canCommentWiki');
   } catch (e) {

@@ -4,6 +4,7 @@ namespace LinkRobins\Wiki\Access;
 
 use Flarum\User\Access\AbstractPolicy;
 use Flarum\User\User;
+use LinkRobins\Wiki\Settings\Features;
 
 /**
  * Global wiki permissions.
@@ -29,7 +30,7 @@ class GlobalPolicy extends AbstractPolicy
 
     public function comment(User $actor): bool
     {
-        return WikiAbilities::canComment($actor);
+        return Features::commentsEnabled() && WikiAbilities::canComment($actor);
     }
 
     public function viewHistory(User $actor): bool
