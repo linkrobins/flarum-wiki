@@ -54,7 +54,9 @@ class WikiCommentResource extends AbstractDatabaseResource
     {
         return [
             // Every endpoint 404s while an admin has comments switched off
-            // (the stored comments are kept for when they come back).
+            // (the stored comments are kept for when they come back). The
+            // write endpoints run the same check as their `authenticated`
+            // condition because core evaluates that before the permission.
             Endpoint\Show::make()
                 ->visible(fn () => Features::requireComments())
                 ->defaultInclude(['user']),
@@ -64,15 +66,17 @@ class WikiCommentResource extends AbstractDatabaseResource
                 ->paginate(25, 100),
             Endpoint\Create::make()
                 ->visible(fn () => Features::requireComments())
-                ->authenticated()
+                // Checked before the permission, so that with comments off the
+                // answer is a 404 for everyone rather than a 401 or 403.
+                ->authenticated(fn () => Features::requireComments())
                 ->can('comment'),
             Endpoint\Update::make()
                 ->visible(fn () => Features::requireComments())
-                ->authenticated()
+                ->authenticated(fn () => Features::requireComments())
                 ->can('update'),
             Endpoint\Delete::make()
                 ->visible(fn () => Features::requireComments())
-                ->authenticated()
+                ->authenticated(fn () => Features::requireComments())
                 ->can('delete'),
         ];
     }
