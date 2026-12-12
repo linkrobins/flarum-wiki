@@ -43,9 +43,9 @@ export default class WikiShowPage extends Page {
   revisionsHasMore = false;
   expandedRevision: string | null = null;
 
-  // Table of contents (sticky rail on desktop, sticky bar on phones). Entries
-  // are derived from the rendered article body; activeTocId tracks the section
-  // currently in view.
+  // Table of contents (in the page sidebar on desktop, sticky bar on phones).
+  // Entries are derived from the rendered article body; activeTocId tracks the
+  // section currently in view.
   related: any[] = [];
   tocEntries: WikiTocEntry[] = [];
   activeTocId: string | null = null;
@@ -171,19 +171,25 @@ export default class WikiShowPage extends Page {
       PageStructure,
       {
         className: pageClassName('IndexPage LinkRobinsWiki-page LinkRobinsWiki-page--show'),
-        sidebar: fullWidth()
-          ? emptySidebar
-          : () => {
-              try {
-                const cat = this.article && this.article.category && this.article.category();
-                return m(WikiIndexSidebar, { className: 'LinkRobinsWiki-sidebar', activeCategory: cat ? cat.id() : null });
-              } catch (e) {
-                return null;
-              }
-            },
+        sidebar: fullWidth() ? emptySidebar : () => this._renderSidebar(),
       },
       m('div', { className: 'LinkRobinsWiki-container' }, [mobileTitle(), this._renderContent()])
     );
+  }
+
+  // The wiki's category navigation, with the article's contents underneath it.
+  // PageStructure accepts a list here, so both sit directly in the page sidebar
+  // (which fills the page height, giving the sticky contents room to travel).
+  _renderSidebar() {
+    let activeCategory: any = null;
+    try {
+      const cat = this.article && this.article.category && this.article.category();
+      activeCategory = cat ? cat.id() : null;
+    } catch (e) {
+      // The article may still be loading; the plain nav is enough until it is.
+    }
+
+    return [m(WikiIndexSidebar, { className: 'LinkRobinsWiki-sidebar', activeCategory }), this._renderTocSidebar()];
   }
 
   _renderContent() {
@@ -213,6 +219,11 @@ export default class WikiShowPage extends Page {
         : null,
 
       m('div', { className: 'LinkRobinsWiki-articleLayout' }, [
+        // Used where the sidebar cannot carry a sticky contents: full-width
+        // mode (no sidebar) and tablets, where core stacks the sidebar above
+        // the article. CSS shows exactly one of the two placements.
+        this._renderTocRail(),
+
         m('div', { className: 'LinkRobinsWiki-articleMain' }, [
           m('header', { className: 'LinkRobinsWiki-articleHeader' }, [
             this._renderControls(article),
@@ -249,8 +260,6 @@ export default class WikiShowPage extends Page {
 
           m(WikiComments, { article }),
         ]),
-
-        this._renderTocRail(),
       ]),
     ];
   }
@@ -341,17 +350,32 @@ export default class WikiShowPage extends Page {
     return tocEnabled() && this.tocEntries.length >= tocMinHeadings();
   }
 
+  // The desktop placement: in the page sidebar, under the category navigation.
+  // Sticks once it reaches the header so the contents stay in view for the
+  // whole article; above 992px the page sidebar is full height, which gives it
+  // the room to travel. Below that core stacks the sidebar above the article,
+  // so CSS swaps in the rail instead.
+  _renderTocSidebar() {
+    if (!this._tocReady()) return null;
+
+    return m('div', { className: 'LinkRobinsWiki-tocSidebar' }, this._renderToc());
+  }
+
+  // The fallback placement: beside the article. Used in full-width mode, which
+  // has no page sidebar, and between 768px and 992px in the standard layout,
+  // where the sidebar stacks above the article and the contents inside it has
+  // no room to stick. CSS shows the rail wherever the sidebar copy is hidden.
   _renderTocRail() {
     if (!this._tocReady()) return null;
 
-    return m(
-      'aside',
-      { className: 'LinkRobinsWiki-tocRail' },
-      m('nav', { className: 'LinkRobinsWiki-toc', 'aria-label': trText('show.toc_heading', 'Contents') }, [
-        m('div', { className: 'LinkRobinsWiki-toc-title' }, tr('show.toc_heading', 'Contents')),
-        this._renderTocList(),
-      ])
-    );
+    return m('aside', { className: 'LinkRobinsWiki-tocRail' }, this._renderToc());
+  }
+
+  _renderToc() {
+    return m('nav', { className: 'LinkRobinsWiki-toc', 'aria-label': trText('show.toc_heading', 'Contents') }, [
+      m('div', { className: 'LinkRobinsWiki-toc-title' }, tr('show.toc_heading', 'Contents')),
+      this._renderTocList(),
+    ]);
   }
 
   // The phone contents bar: article title + a hamburger revealing the
