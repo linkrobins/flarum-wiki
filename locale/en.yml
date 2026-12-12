@@ -34,6 +34,11 @@ linkrobins-wiki:
       nav_position_hidden: 'Do not show it'
       full_width_label: 'Use the full page width'
       full_width_help: 'When on, wiki pages drop the forum sidebar and run the full width of the page. The article contents panel is unaffected. Note that the category filter lives in that sidebar, so readers browse categories from the wiki home page instead.'
+    article_page:
+      heading: 'Article page'
+      intro: 'What the top of an article shows.'
+      show_byline_label: 'Show the author and last edit on articles'
+      show_byline_help: 'When on, the header under the title shows who wrote the article, plus an icon with who last edited it and when. When off, it shows only the category.'
     toc:
       heading: 'Table of contents'
       intro: 'Show an automatic table of contents beside each article, built from its headings.'

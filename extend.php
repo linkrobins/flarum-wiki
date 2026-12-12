@@ -86,6 +86,8 @@ return [
         ->default('linkrobins-wiki.related_limit', 5)
         ->default('linkrobins-wiki.nav_position', 'sections')
         ->default('linkrobins-wiki.full_width', false)
+        // Whether the article header shows who wrote and last edited it.
+        ->default('linkrobins-wiki.show_byline', true)
         ->serializeToForum('linkrobinsWikiIndexLayout', 'linkrobins-wiki.index_layout')
         ->serializeToForum('linkrobinsWikiHomePerCategory', 'linkrobins-wiki.home_per_category', fn ($value) => Content\IndexPage::perCategory($value))
         ->serializeToForum(
@@ -98,6 +100,7 @@ return [
         ->serializeToForum('linkrobinsWikiFullWidth', 'linkrobins-wiki.full_width', fn ($value) => (bool) $value)
         ->serializeToForum('linkrobinsWikiRelatedEnabled', 'linkrobins-wiki.related_enabled', fn ($value) => (bool) $value)
         ->serializeToForum('linkrobinsWikiRelatedLimit', 'linkrobins-wiki.related_limit', fn ($value) => max(1, min(20, (int) $value)))
+        ->serializeToForum('linkrobinsWikiShowByline', 'linkrobins-wiki.show_byline', fn ($value) => (bool) $value)
         ->serializeToForum('linkrobinsWikiTocEnabled', 'linkrobins-wiki.toc_enabled', fn ($value) => (bool) $value)
         ->serializeToForum('linkrobinsWikiTocMinHeadings', 'linkrobins-wiki.toc_min_headings', fn ($value) => max(1, (int) $value)),
 

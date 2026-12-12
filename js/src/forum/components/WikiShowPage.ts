@@ -18,6 +18,7 @@ import {
   userLink,
   showError,
   fullWidth,
+  showByline,
   pageClassName,
   emptySidebar,
   mobileTitle,
@@ -582,6 +583,9 @@ export default class WikiShowPage extends Page {
         )
       );
     }
+    if (!showByline()) {
+      return this._bylineRow(segments);
+    }
     if (author) {
       segments.push(m('span', { className: 'LinkRobinsWiki-byline-author' }, [tr('show.by', 'by '), userLink(author)]));
     }
@@ -618,8 +622,12 @@ export default class WikiShowPage extends Page {
       )
     );
 
-    // Interleave with a middot separator so the segments stay on one tidy line
-    // with consistent spacing (no run-together names, no oversized gaps).
+    return this._bylineRow(segments);
+  }
+
+  // Interleave with a middot separator so the segments stay on one tidy line
+  // with consistent spacing (no run-together names, no oversized gaps).
+  _bylineRow(segments: any[]) {
     const out: any[] = [];
     segments.forEach((seg, i) => {
       if (i > 0) out.push(m('span', { className: 'LinkRobinsWiki-byline-sep' }, '·'));

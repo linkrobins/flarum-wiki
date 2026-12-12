@@ -53,6 +53,7 @@ export default class WikiAdminPage extends ExtensionPage {
           this._renderReports(),
           this._renderIndexLayout(),
           this._renderLayout(),
+          this._renderArticlePage(),
           this._renderToc(),
           this._renderRelated(),
           this._renderCategories(),
@@ -135,6 +136,24 @@ export default class WikiAdminPage extends ExtensionPage {
         setting: 'linkrobins-wiki.full_width',
         label: t('linkrobins-wiki.admin.layout.full_width_label'),
         help: t('linkrobins-wiki.admin.layout.full_width_help'),
+      }),
+
+      this.submitButton(),
+    ]);
+  }
+
+  // --- Article page ----------------------------------------------------
+
+  _renderArticlePage() {
+    return m('section', { className: 'LinkRobinsWikiAdmin-section' }, [
+      m('h2', t('linkrobins-wiki.admin.article_page.heading')),
+      m('p', { className: 'helpText' }, t('linkrobins-wiki.admin.article_page.intro')),
+
+      this.buildSettingComponent({
+        type: 'boolean',
+        setting: 'linkrobins-wiki.show_byline',
+        label: t('linkrobins-wiki.admin.article_page.show_byline_label'),
+        help: t('linkrobins-wiki.admin.article_page.show_byline_help'),
       }),
 
       this.submitButton(),
