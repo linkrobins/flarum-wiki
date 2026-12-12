@@ -48,7 +48,7 @@ class CommentsSettingTest extends TestCase
         ]);
     }
 
-    private function status(string $method, string $path, int $actor = 0, array $json = []): int
+    private function statusOf(string $method, string $path, int $actor = 0, array $json = []): int
     {
         $options = [];
         if ($actor) {
@@ -84,9 +84,9 @@ class CommentsSettingTest extends TestCase
     #[Test]
     public function comments_are_on_by_default(): void
     {
-        $this->assertEquals(200, $this->status('GET', '/api/linkrobins-wiki-comments?filter[articleId]=1'));
-        $this->assertEquals(200, $this->status('GET', '/api/linkrobins-wiki-comments/1'));
-        $this->assertEquals(201, $this->status('POST', '/api/linkrobins-wiki-comments', 2, $this->commentBody()));
+        $this->assertEquals(200, $this->statusOf('GET', '/api/linkrobins-wiki-comments?filter[articleId]=1'));
+        $this->assertEquals(200, $this->statusOf('GET', '/api/linkrobins-wiki-comments/1'));
+        $this->assertEquals(201, $this->statusOf('POST', '/api/linkrobins-wiki-comments', 2, $this->commentBody()));
 
         $attributes = $this->forumAttributes(2);
         $this->assertTrue($attributes['canCommentWiki']);
@@ -98,17 +98,17 @@ class CommentsSettingTest extends TestCase
     {
         $this->setting('linkrobins-wiki.comments_enabled', '0');
 
-        $this->assertEquals(404, $this->status('GET', '/api/linkrobins-wiki-comments?filter[articleId]=1'));
-        $this->assertEquals(404, $this->status('GET', '/api/linkrobins-wiki-comments/1'));
-        $this->assertEquals(404, $this->status('POST', '/api/linkrobins-wiki-comments', 2, $this->commentBody()));
-        $this->assertEquals(404, $this->status('PATCH', '/api/linkrobins-wiki-comments/1', 2, ['data' => [
+        $this->assertEquals(404, $this->statusOf('GET', '/api/linkrobins-wiki-comments?filter[articleId]=1'));
+        $this->assertEquals(404, $this->statusOf('GET', '/api/linkrobins-wiki-comments/1'));
+        $this->assertEquals(404, $this->statusOf('POST', '/api/linkrobins-wiki-comments', 2, $this->commentBody()));
+        $this->assertEquals(404, $this->statusOf('PATCH', '/api/linkrobins-wiki-comments/1', 2, ['data' => [
             'type' => 'linkrobins-wiki-comments',
             'id' => '1',
             'attributes' => ['content' => 'Edited'],
         ]]));
-        $this->assertEquals(404, $this->status('DELETE', '/api/linkrobins-wiki-comments/1', 1));
+        $this->assertEquals(404, $this->statusOf('DELETE', '/api/linkrobins-wiki-comments/1', 1));
         // Admins get no way around it either.
-        $this->assertEquals(404, $this->status('POST', '/api/linkrobins-wiki-comments', 1, $this->commentBody()));
+        $this->assertEquals(404, $this->statusOf('POST', '/api/linkrobins-wiki-comments', 1, $this->commentBody()));
     }
 
     #[Test]
@@ -128,7 +128,7 @@ class CommentsSettingTest extends TestCase
     {
         $this->setting('linkrobins-wiki.comments_enabled', '0');
 
-        $this->assertEquals(404, $this->status('GET', '/api/linkrobins-wiki-comments/1'));
+        $this->assertEquals(404, $this->statusOf('GET', '/api/linkrobins-wiki-comments/1'));
         // Switching the setting back on is the default path covered above; the
         // row being intact is what makes that restore the thread.
         $this->assertEquals(1, $this->database()->table('linkrobins_wiki_comments')->count());
