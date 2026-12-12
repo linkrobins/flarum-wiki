@@ -66,7 +66,7 @@ class CommentsSettingTest extends TestCase
      */
     private function forumAttributes(int $actor = 0): array
     {
-        $response = $this->send($this->request('GET', '/api/forum', $actor ? ['authenticatedAs' => $actor] : []));
+        $response = $this->send($this->request('GET', '/api', $actor ? ['authenticatedAs' => $actor] : []));
         $this->assertEquals(200, $response->getStatusCode());
 
         return json_decode((string) $response->getBody(), true)['data']['attributes'];

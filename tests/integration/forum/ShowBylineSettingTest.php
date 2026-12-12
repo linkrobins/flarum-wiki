@@ -27,7 +27,7 @@ class ShowBylineSettingTest extends TestCase
 
     private function showByline(): mixed
     {
-        $response = $this->send($this->request('GET', '/api/forum'));
+        $response = $this->send($this->request('GET', '/api'));
         $this->assertEquals(200, $response->getStatusCode());
 
         return json_decode((string) $response->getBody(), true)['data']['attributes']['linkrobinsWikiShowByline'] ?? null;
