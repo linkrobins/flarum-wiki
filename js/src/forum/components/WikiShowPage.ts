@@ -18,6 +18,8 @@ import {
   userLink,
   showError,
   fullWidth,
+  commentsEnabled,
+  showByline,
   pageClassName,
   emptySidebar,
   mobileTitle,
@@ -29,7 +31,7 @@ import {
 import { canEditWikiArticles, canViewWikiHistory, canReportWikiArticle } from '../utils/permissions';
 import { loadArticle, loadRevisions, WIKI_PAGE_LIMIT, loadArticles, QUIET } from '../utils/api';
 import { lineDiff, foldContext, hasChanges, DiffLine } from '../utils/diff';
-import { fixedChromeHeight, processWikiHeadings, scrollToAnchor, tocEnabled, tocMinHeadings, WikiTocEntry } from '../utils/toc';
+import { fixedChromeHeight, processWikiHeadings, scrollToAnchor, tocEnabled, tocMinHeadings, tocPosition, WikiTocEntry } from '../utils/toc';
 
 export default class WikiShowPage extends Page {
   loading = true;
@@ -43,9 +45,9 @@ export default class WikiShowPage extends Page {
   revisionsHasMore = false;
   expandedRevision: string | null = null;
 
-  // Table of contents (sticky rail on desktop, sticky bar on phones). Entries
-  // are derived from the rendered article body; activeTocId tracks the section
-  // currently in view.
+  // Table of contents (in the page sidebar on desktop, sticky bar on phones).
+  // Entries are derived from the rendered article body; activeTocId tracks the
+  // section currently in view.
   related: any[] = [];
   tocEntries: WikiTocEntry[] = [];
   activeTocId: string | null = null;
@@ -170,20 +172,26 @@ export default class WikiShowPage extends Page {
     return m(
       PageStructure,
       {
-        className: pageClassName('IndexPage LinkRobinsWiki-page LinkRobinsWiki-page--show'),
-        sidebar: fullWidth()
-          ? emptySidebar
-          : () => {
-              try {
-                const cat = this.article && this.article.category && this.article.category();
-                return m(WikiIndexSidebar, { className: 'LinkRobinsWiki-sidebar', activeCategory: cat ? cat.id() : null });
-              } catch (e) {
-                return null;
-              }
-            },
+        className: pageClassName('IndexPage LinkRobinsWiki-page LinkRobinsWiki-page--show LinkRobinsWiki-page--toc-' + tocPosition()),
+        sidebar: fullWidth() ? emptySidebar : () => this._renderSidebar(),
       },
       m('div', { className: 'LinkRobinsWiki-container' }, [mobileTitle(), this._renderContent()])
     );
+  }
+
+  // The wiki's category navigation, with the article's contents underneath it.
+  // PageStructure accepts a list here, so both sit directly in the page sidebar
+  // (which fills the page height, giving the sticky contents room to travel).
+  _renderSidebar() {
+    let activeCategory: any = null;
+    try {
+      const cat = this.article && this.article.category && this.article.category();
+      activeCategory = cat ? cat.id() : null;
+    } catch (e) {
+      // The article may still be loading; the plain nav is enough until it is.
+    }
+
+    return [m(WikiIndexSidebar, { className: 'LinkRobinsWiki-sidebar', activeCategory }), this._renderTocSidebar()];
   }
 
   _renderContent() {
@@ -213,6 +221,10 @@ export default class WikiShowPage extends Page {
         : null,
 
       m('div', { className: 'LinkRobinsWiki-articleLayout' }, [
+        // The rail sits before the article for Left and after it for Right,
+        // so the reading order matches what is on screen.
+        tocPosition() === 'left' ? this._renderTocRail() : null,
+
         m('div', { className: 'LinkRobinsWiki-articleMain' }, [
           m('header', { className: 'LinkRobinsWiki-articleHeader' }, [
             this._renderControls(article),
@@ -247,10 +259,10 @@ export default class WikiShowPage extends Page {
 
           this._renderHistory(article),
 
-          m(WikiComments, { article }),
+          commentsEnabled() ? m(WikiComments, { article }) : null,
         ]),
 
-        this._renderTocRail(),
+        tocPosition() === 'right' ? this._renderTocRail() : null,
       ]),
     ];
   }
@@ -311,8 +323,8 @@ export default class WikiShowPage extends Page {
   // --- Table of contents -------------------------------------------------
 
   _processToc(bodyEl: Element) {
-    if (!tocEnabled()) return;
-
+    // Headings get their ids (and deep links work) even when the contents
+    // panel is off; _tocReady() decides whether anything is drawn.
     const entries = processWikiHeadings(bodyEl);
     const sig = entries.map((e) => e.level + ':' + e.id).join('|');
 
@@ -341,17 +353,31 @@ export default class WikiShowPage extends Page {
     return tocEnabled() && this.tocEntries.length >= tocMinHeadings();
   }
 
+  // The Left placement on desktop: in the page sidebar, under the category
+  // navigation. Sticks once it reaches the header so the contents stay in view
+  // for the whole article; from 992px the page sidebar is full height, which
+  // gives it the room to travel. Below that core stacks the sidebar above the
+  // article, so CSS hides this copy and the left rail takes over.
+  _renderTocSidebar() {
+    if (tocPosition() !== 'left' || !this._tocReady()) return null;
+
+    return m('div', { className: 'LinkRobinsWiki-tocSidebar' }, this._renderToc());
+  }
+
+  // The rail beside the article. Right: at every width from 768px. Left: only
+  // where the sidebar cannot hold the contents (full-width mode, which has no
+  // sidebar, and 768-991px, where the sidebar stacks above the article).
   _renderTocRail() {
     if (!this._tocReady()) return null;
 
-    return m(
-      'aside',
-      { className: 'LinkRobinsWiki-tocRail' },
-      m('nav', { className: 'LinkRobinsWiki-toc', 'aria-label': trText('show.toc_heading', 'Contents') }, [
-        m('div', { className: 'LinkRobinsWiki-toc-title' }, tr('show.toc_heading', 'Contents')),
-        this._renderTocList(),
-      ])
-    );
+    return m('aside', { className: 'LinkRobinsWiki-tocRail' }, this._renderToc());
+  }
+
+  _renderToc() {
+    return m('nav', { className: 'LinkRobinsWiki-toc', 'aria-label': trText('show.toc_heading', 'Contents') }, [
+      m('div', { className: 'LinkRobinsWiki-toc-title' }, tr('show.toc_heading', 'Contents')),
+      this._renderTocList(),
+    ]);
   }
 
   // The phone contents bar: article title + a hamburger revealing the
@@ -558,6 +584,9 @@ export default class WikiShowPage extends Page {
         )
       );
     }
+    if (!showByline()) {
+      return this._bylineRow(segments);
+    }
     if (author) {
       segments.push(m('span', { className: 'LinkRobinsWiki-byline-author' }, [tr('show.by', 'by '), userLink(author)]));
     }
@@ -594,8 +623,12 @@ export default class WikiShowPage extends Page {
       )
     );
 
-    // Interleave with a middot separator so the segments stay on one tidy line
-    // with consistent spacing (no run-together names, no oversized gaps).
+    return this._bylineRow(segments);
+  }
+
+  // Interleave with a middot separator so the segments stay on one tidy line
+  // with consistent spacing (no run-together names, no oversized gaps).
+  _bylineRow(segments: any[]) {
     const out: any[] = [];
     segments.forEach((seg, i) => {
       if (i > 0) out.push(m('span', { className: 'LinkRobinsWiki-byline-sep' }, '·'));

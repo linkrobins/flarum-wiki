@@ -377,7 +377,25 @@
     }
 }
 
-// --- Table of contents (sticky side rail) ----------------------------
+// --- Table of contents ------------------------------------------------
+// Placement follows the admin "Table of contents position" setting, carried
+// as a page modifier (--toc-right / --toc-left; Off renders nothing).
+//   Right: a sticky rail beside the article from 768px, in every layout.
+//   Left:  in the page sidebar under the categories from 992px; a sticky
+//          rail on the left of the article at 768-991px and in full-width
+//          mode, where the sidebar cannot hold a sticky panel.
+//   Phones (below 768px): the sticky contents bar, for both.
+
+// The Left placement in the page sidebar. Sticky so the contents follow once
+// the reader scrolls past the categories; from 992px the page sidebar runs the
+// full page height, so there is room for it to travel.
+.LinkRobinsWiki-tocSidebar {
+    position: sticky;
+    top: 70px; // clear the fixed forum header
+    max-height: ~"calc(100vh - 90px)";
+    overflow-y: auto;
+    margin-top: 28px;
+}
 
 .LinkRobinsWiki-articleLayout {
     display: flex;
@@ -393,12 +411,36 @@
 }
 
 .LinkRobinsWiki-tocRail {
+    // Hidden below tablet width, where the contents bar takes over.
+    display: none;
     flex: 0 0 220px;
     align-self: flex-start;
     position: sticky;
     top: 70px; // clear the fixed forum header
     max-height: ~"calc(100vh - 90px)";
     overflow-y: auto;
+}
+
+@media (min-width: 768px) {
+    .LinkRobinsWiki-tocRail {
+        display: block;
+    }
+}
+
+// Left, standard layout, desktop: the sidebar carries the contents instead of
+// the rail.
+@media (min-width: 992px) {
+    .LinkRobinsWiki-page--toc-left:not(.LinkRobinsWiki-page--full) .LinkRobinsWiki-tocRail {
+        display: none;
+    }
+}
+
+// Below 992px core stops laying the page out as a flex row: the sidebar stacks
+// above the article, so a sticky panel inside it would run out of room.
+@media (max-width: 991.98px) {
+    .LinkRobinsWiki-tocSidebar {
+        display: none;
+    }
 }
 
 .LinkRobinsWiki-toc-title {
@@ -468,6 +510,9 @@
     .LinkRobinsWiki-articleMain {
         width: 100%;
     }
+    // The page sidebar is collapsed on phones, so the sticky contents bar below
+    // is the only copy. Hiding this outright keeps it out of the drawer too.
+    .LinkRobinsWiki-tocSidebar,
     .LinkRobinsWiki-tocRail {
         display: none;
     }

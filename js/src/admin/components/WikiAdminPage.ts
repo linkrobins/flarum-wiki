@@ -53,6 +53,7 @@ export default class WikiAdminPage extends ExtensionPage {
           this._renderReports(),
           this._renderIndexLayout(),
           this._renderLayout(),
+          this._renderArticlePage(),
           this._renderToc(),
           this._renderRelated(),
           this._renderCategories(),
@@ -141,6 +142,31 @@ export default class WikiAdminPage extends ExtensionPage {
     ]);
   }
 
+  // --- Article page ----------------------------------------------------
+
+  _renderArticlePage() {
+    return m('section', { className: 'LinkRobinsWikiAdmin-section' }, [
+      m('h2', t('linkrobins-wiki.admin.article_page.heading')),
+      m('p', { className: 'helpText' }, t('linkrobins-wiki.admin.article_page.intro')),
+
+      this.buildSettingComponent({
+        type: 'boolean',
+        setting: 'linkrobins-wiki.show_byline',
+        label: t('linkrobins-wiki.admin.article_page.show_byline_label'),
+        help: t('linkrobins-wiki.admin.article_page.show_byline_help'),
+      }),
+
+      this.buildSettingComponent({
+        type: 'boolean',
+        setting: 'linkrobins-wiki.comments_enabled',
+        label: t('linkrobins-wiki.admin.article_page.comments_enabled_label'),
+        help: t('linkrobins-wiki.admin.article_page.comments_enabled_help'),
+      }),
+
+      this.submitButton(),
+    ]);
+  }
+
   // --- Table of contents -----------------------------------------------
 
   _renderToc() {
@@ -153,6 +179,18 @@ export default class WikiAdminPage extends ExtensionPage {
         setting: 'linkrobins-wiki.toc_enabled',
         label: t('linkrobins-wiki.admin.toc.enabled_label'),
         help: t('linkrobins-wiki.admin.toc.enabled_help'),
+      }),
+
+      this.buildSettingComponent({
+        type: 'select',
+        setting: 'linkrobins-wiki.toc_position',
+        default: 'right',
+        options: {
+          right: t('linkrobins-wiki.admin.toc.position_right'),
+          left: t('linkrobins-wiki.admin.toc.position_left'),
+        },
+        label: t('linkrobins-wiki.admin.toc.position_label'),
+        help: t('linkrobins-wiki.admin.toc.position_help'),
       }),
 
       this.buildSettingComponent({
