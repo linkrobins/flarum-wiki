@@ -116,8 +116,8 @@ Settings live at admin → Extensions → LR Wiki:
 
 - **Wiki home page:** the shortcode layout for `/wiki`, and how many articles each category shows when there is no layout (default 5, from 1 to 50).
 - **Layout:** the Wiki link's place in the sidebar (default: with the section links), and full-width pages (default off).
-- **Article page:** allow comments on articles (default on), show the author and last-edit indicator in the article header (default on), and the **Table of contents position**: Right (default), Left or Off. When comments are off there is no comment thread, the comment API returns 404 and the comment permission is hidden; stored comments are kept. When the indicator is off, the header shows only the category.
-- **Table of contents:** on or off (default on), and the minimum number of headings (default 2).
+- **Article page:** allow comments on articles (default on), show the author and last-edit indicator in the article header (default on). When comments are off there is no comment thread, the comment API returns 404 and the comment permission is hidden; stored comments are kept. When the indicator is off, the header shows only the category.
+- **Table of contents:** on or off (default on), its position (Right, the default, beside the article; or Left, in the sidebar on desktop), and the minimum number of headings (default 2).
 - **Related articles:** on or off (default on), and how many to show (default 5, from 1 to 20).
 - **Wiki categories:** create, edit, order and delete categories, each with a name, address, description, color, Font Awesome icon and position.
 - **Reports:** the queue of reported articles, with resolve and reopen.

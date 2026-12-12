@@ -34,14 +34,14 @@ export function tocEnabled(): boolean {
   return !!v;
 }
 
-export type WikiTocPosition = 'right' | 'left' | 'off';
+export type WikiTocPosition = 'right' | 'left';
 
 // Where the contents panel goes. Anything unrecognised (or an older backend
 // that does not send the attribute) means right, which is what earlier
 // releases always did.
 export function tocPosition(): WikiTocPosition {
   const v = forumAttr('linkrobinsWikiTocPosition');
-  return v === 'left' || v === 'off' ? v : 'right';
+  return v === 'left' ? 'left' : 'right';
 }
 
 // Only render the rail once an article has at least this many headings; a lone

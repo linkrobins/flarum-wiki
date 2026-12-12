@@ -350,7 +350,7 @@ export default class WikiShowPage extends Page {
   }
 
   _tocReady(): boolean {
-    return tocEnabled() && tocPosition() !== 'off' && this.tocEntries.length >= tocMinHeadings();
+    return tocEnabled() && this.tocEntries.length >= tocMinHeadings();
   }
 
   // The Left placement on desktop: in the page sidebar, under the category

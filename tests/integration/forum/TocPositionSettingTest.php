@@ -42,7 +42,7 @@ class TocPositionSettingTest extends TestCase
 
     public static function validPositions(): array
     {
-        return [['right'], ['left'], ['off']];
+        return [['right'], ['left']];
     }
 
     #[Test]
@@ -56,7 +56,7 @@ class TocPositionSettingTest extends TestCase
 
     public static function invalidPositions(): array
     {
-        return [[''], ['top'], ['LEFT'], ['1']];
+        return [[''], ['off'], ['top'], ['LEFT'], ['1']];
     }
 
     #[Test]
