@@ -129,6 +129,7 @@ return [
         ->modelPolicy(WikiArticle::class,  Access\WikiArticlePolicy::class)
         ->modelPolicy(WikiCategory::class, Access\WikiCategoryPolicy::class)
         ->modelPolicy(WikiComment::class,  Access\WikiCommentPolicy::class)
+        ->modelPolicy(WikiRevision::class, Access\WikiRevisionPolicy::class)
         ->globalPolicy(Access\GlobalPolicy::class),
 
     (new Extend\ServiceProvider())

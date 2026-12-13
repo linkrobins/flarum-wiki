@@ -145,7 +145,9 @@ class WikiReportResource extends AbstractDatabaseResource
             throw new BadRequestException($this->translator->trans('linkrobins-wiki.api.article_required'));
         }
 
-        $article = WikiArticle::query()->find((int) $articleRel);
+        // Only an article the actor can see may be reported, and a hidden one
+        // answers exactly like one that does not exist.
+        $article = WikiAbilities::scopeVisibleArticles(WikiArticle::query(), $actor)->find((int) $articleRel);
         if (! $article) {
             throw new BadRequestException($this->translator->trans('linkrobins-wiki.api.article_not_found'));
         }

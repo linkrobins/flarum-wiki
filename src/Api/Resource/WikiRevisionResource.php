@@ -9,6 +9,7 @@ use Flarum\Api\Schema;
 use Flarum\Api\Sort\SortColumn;
 use Illuminate\Database\Eloquent\Builder;
 use LinkRobins\Wiki\Access\WikiAbilities;
+use LinkRobins\Wiki\WikiArticle;
 use LinkRobins\Wiki\WikiRevision;
 use Psr\Log\LoggerInterface;
 use Tobyz\JsonApiServer\Context;
@@ -37,11 +38,15 @@ class WikiRevisionResource extends AbstractDatabaseResource
 
     public function scope(Builder $query, Context $context): void
     {
-        // Revisions of a soft-deleted article are visible only to editors,
-        // matching ArticleSearcher / WikiArticleResource visibility.
-        if (! WikiAbilities::isEditor($context->getActor())) {
-            $query->whereHas('article');
-        }
+        // A revision is visible exactly when its article is: the same rules as
+        // WikiArticleResource (soft-deleted for editors only, drafts for their
+        // author and editors only).
+        $actor = $context->getActor();
+
+        $query->whereIn(
+            'linkrobins_wiki_revisions.article_id',
+            WikiAbilities::scopeVisibleArticles(WikiArticle::query(), $actor)->select('linkrobins_wiki_articles.id')
+        );
     }
 
     public function endpoints(): array
