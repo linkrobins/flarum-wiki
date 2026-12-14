@@ -6,13 +6,23 @@ use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
 use Flarum\Api\Sort\SortColumn;
+use Flarum\Foundation\ValidationException;
+use Flarum\Locale\TranslatorInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
+use LinkRobins\Wiki\Slug;
 use LinkRobins\Wiki\WikiCategory;
 use Tobyz\JsonApiServer\Context;
 
 class WikiCategoryResource extends AbstractDatabaseResource
 {
+    public function __construct(
+        protected TranslatorInterface $translator,
+    ) {
+    }
+
     public function type(): string
     {
         return 'linkrobins-wiki-categories';
@@ -74,7 +84,11 @@ class WikiCategoryResource extends AbstractDatabaseResource
                     $trimmed = is_string($value) ? trim($value) : '';
                     $cat->name = $trimmed;
                     if (empty($cat->slug)) {
-                        $cat->slug = Str::slug($trimmed) ?: 'category';
+                        // Derived from the name: never fail on a duplicate, suffix it.
+                        $cat->slug = Slug::uniqueForCategory(
+                            Str::slug($trimmed) ?: 'category',
+                            $cat->exists ? (int) $cat->id : null
+                        );
                     }
                 }),
 
@@ -86,7 +100,12 @@ class WikiCategoryResource extends AbstractDatabaseResource
                     if ($trimmed === '') {
                         return;
                     }
-                    $cat->slug = Str::slug($trimmed) ?: 'category';
+                    $slug = Str::slug($trimmed) ?: 'category';
+                    // Typed by the admin: refuse a slug another category owns.
+                    if (Slug::isCategoryTaken($slug, $cat->exists ? (int) $cat->id : null)) {
+                        $this->throwSlugTaken();
+                    }
+                    $cat->slug = $slug;
                 }),
 
             Schema\Str::make('description')
@@ -138,5 +157,22 @@ class WikiCategoryResource extends AbstractDatabaseResource
             Schema\DateTime::make('updatedAt')
                 ->property('updated_at'),
         ];
+    }
+
+    protected function saveModel(Model $model, Context $context): void
+    {
+        try {
+            parent::saveModel($model, $context);
+        } catch (UniqueConstraintViolationException $e) {
+            // Lost a race on the unique slug index: report it like any taken slug.
+            $this->throwSlugTaken();
+        }
+    }
+
+    protected function throwSlugTaken(): never
+    {
+        throw new ValidationException([
+            'slug' => $this->translator->trans('linkrobins-wiki.api.category_slug_taken'),
+        ]);
     }
 }
