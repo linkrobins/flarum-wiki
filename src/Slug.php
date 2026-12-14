@@ -83,4 +83,34 @@ final class Slug
 
         return $base;
     }
+
+    /**
+     * Whether another category already owns this slug.
+     */
+    public static function isCategoryTaken(string $slug, ?int $exceptId = null): bool
+    {
+        $query = WikiCategory::query()->where('slug', $slug);
+
+        if ($exceptId !== null) {
+            $query->where('id', '!=', $exceptId);
+        }
+
+        return $query->exists();
+    }
+
+    /**
+     * A category slug that no other category uses: the base as is, or with
+     * -2, -3, ... appended until it is free.
+     */
+    public static function uniqueForCategory(string $base, ?int $exceptId = null): string
+    {
+        $candidate = $base;
+        $n = 2;
+
+        while (self::isCategoryTaken($candidate, $exceptId)) {
+            $candidate = $base.'-'.$n++;
+        }
+
+        return $candidate;
+    }
 }
